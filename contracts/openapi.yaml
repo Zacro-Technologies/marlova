@@ -1,0 +1,247 @@
+openapi: 3.1.0
+info:
+  title: Marlova API
+  version: 1.0.0-beta.1
+  description: Same-origin REST contract for the Marlova mobile-first PWA.
+servers:
+  - url: /api/v1
+security:
+  - sessionCookie: []
+tags:
+  - name: Identity
+  - name: Profile
+  - name: Goals
+  - name: Meals
+  - name: Days
+  - name: Activities
+  - name: Privacy
+paths:
+  /register:
+    post:
+      tags: [Identity]
+      operationId: register
+      security: []
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/RegisterRequest' } } } }
+      responses: { '201': { description: Account created }, '422': { $ref: '#/components/responses/ValidationError' }, '429': { $ref: '#/components/responses/RateLimited' } }
+  /login:
+    post:
+      tags: [Identity]
+      operationId: login
+      security: []
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/LoginRequest' } } } }
+      responses: { '200': { description: Authenticated, content: { application/json: { schema: { $ref: '#/components/schemas/CurrentUser' } } } }, '422': { $ref: '#/components/responses/ValidationError' }, '429': { $ref: '#/components/responses/RateLimited' } }
+  /logout:
+    post:
+      tags: [Identity]
+      operationId: logout
+      responses: { '204': { description: Session ended }, '401': { $ref: '#/components/responses/Unauthenticated' } }
+  /password/forgot:
+    post:
+      tags: [Identity]
+      operationId: forgotPassword
+      security: []
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [email], properties: { email: { type: string, format: email } } } } } }
+      responses: { '202': { description: Request accepted without disclosing account existence }, '429': { $ref: '#/components/responses/RateLimited' } }
+  /password/reset:
+    post:
+      tags: [Identity]
+      operationId: resetPassword
+      security: []
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [email, token, password, passwordConfirmation], properties: { email: { type: string, format: email }, token: { type: string }, password: { type: string, minLength: 10 }, passwordConfirmation: { type: string } } } } } }
+      responses: { '204': { description: Password reset }, '422': { $ref: '#/components/responses/ValidationError' } }
+  /me:
+    get:
+      tags: [Identity]
+      operationId: getCurrentUser
+      responses: { '200': { description: Current account and onboarding state, content: { application/json: { schema: { $ref: '#/components/schemas/CurrentUser' } } } }, '401': { $ref: '#/components/responses/Unauthenticated' } }
+  /profile:
+    get:
+      tags: [Profile]
+      operationId: getProfile
+      responses: { '200': { description: Profile, content: { application/json: { schema: { $ref: '#/components/schemas/Profile' } } } }, '404': { $ref: '#/components/responses/NotFound' } }
+    put:
+      tags: [Profile]
+      operationId: updateProfile
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ProfileInput' } } } }
+      responses: { '200': { description: Updated profile, content: { application/json: { schema: { $ref: '#/components/schemas/Profile' } } } }, '422': { $ref: '#/components/responses/ValidationError' } }
+  /goals/recommend:
+    post:
+      tags: [Goals]
+      operationId: recommendGoals
+      responses: { '200': { description: Deterministic recommendation preview, content: { application/json: { schema: { $ref: '#/components/schemas/Goal' } } } }, '422': { $ref: '#/components/responses/ValidationError' } }
+  /goals/current:
+    get:
+      tags: [Goals]
+      operationId: getCurrentGoals
+      responses: { '200': { description: Current accepted goals, content: { application/json: { schema: { $ref: '#/components/schemas/Goal' } } } } }
+    put:
+      tags: [Goals]
+      operationId: updateCurrentGoals
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/GoalInput' } } } }
+      responses: { '200': { description: Accepted goals, content: { application/json: { schema: { $ref: '#/components/schemas/Goal' } } } }, '422': { $ref: '#/components/responses/ValidationError' } }
+  /meals:
+    post:
+      tags: [Meals]
+      operationId: createMealDraft
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CreateMealRequest' } } } }
+      responses: { '201': { description: Meal draft, content: { application/json: { schema: { $ref: '#/components/schemas/Meal' } } } }, '422': { $ref: '#/components/responses/ValidationError' } }
+    get:
+      tags: [Meals]
+      operationId: listMeals
+      parameters:
+        - { name: cursor, in: query, schema: { type: string } }
+        - { name: category, in: query, schema: { $ref: '#/components/schemas/MealCategory' } }
+        - { name: sourceType, in: query, schema: { $ref: '#/components/schemas/SourceType' } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+      responses: { '200': { description: Cursor-paginated meals, content: { application/json: { schema: { type: object, required: [data, nextCursor], properties: { data: { type: array, items: { $ref: '#/components/schemas/Meal' } }, nextCursor: { type: [string, 'null'] } } } } } } }
+  /meals/{mealId}:
+    parameters: [{ $ref: '#/components/parameters/MealId' }]
+    get:
+      tags: [Meals]
+      operationId: getMeal
+      responses: { '200': { description: Owned meal, content: { application/json: { schema: { $ref: '#/components/schemas/Meal' } } } }, '404': { $ref: '#/components/responses/NotFound' } }
+    patch:
+      tags: [Meals]
+      operationId: updateMeal
+      requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { category: { $ref: '#/components/schemas/MealCategory' } } } } } }
+      responses: { '200': { description: Updated meal, content: { application/json: { schema: { $ref: '#/components/schemas/Meal' } } } }, '404': { $ref: '#/components/responses/NotFound' } }
+    delete:
+      tags: [Meals]
+      operationId: deleteMeal
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      responses: { '202': { description: Hidden immediately; external cleanup scheduled }, '404': { $ref: '#/components/responses/NotFound' } }
+  /meals/{mealId}/image:
+    parameters: [{ $ref: '#/components/parameters/MealId' }]
+    get:
+      tags: [Meals]
+      operationId: getMealImage
+      responses:
+        '200':
+          description: Private owned meal image
+          headers: { Cache-Control: { schema: { type: string } } }
+          content: { image/jpeg: { schema: { type: string, format: binary } }, image/webp: { schema: { type: string, format: binary } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Meals]
+      operationId: uploadMealImage
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody: { required: true, content: { multipart/form-data: { schema: { type: object, required: [image, sha256], properties: { image: { type: string, format: binary }, sha256: { type: string, pattern: '^[a-f0-9]{64}$' } } } } } }
+      responses: { '200': { description: Private image registered }, '415': { $ref: '#/components/responses/InvalidImage' }, '422': { $ref: '#/components/responses/ValidationError' } }
+    delete:
+      tags: [Meals]
+      operationId: deleteMealImage
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      responses: { '202': { description: Nutrition retained; image cleanup initiated }, '404': { $ref: '#/components/responses/NotFound' } }
+  /meals/{mealId}/analyze:
+    post:
+      tags: [Meals]
+      operationId: analyzeMeal
+      parameters: [{ $ref: '#/components/parameters/MealId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/AnalyzeRequest' } } } }
+      responses: { '201': { description: Validated initial analysis, content: { application/json: { schema: { $ref: '#/components/schemas/AnalysisResponse' } } } }, '422': { $ref: '#/components/responses/ValidationError' }, '429': { $ref: '#/components/responses/RateLimited' }, '503': { $ref: '#/components/responses/AnalysisUnavailable' } }
+  /meals/{mealId}/refine:
+    post:
+      tags: [Meals]
+      operationId: refineMeal
+      parameters: [{ $ref: '#/components/parameters/MealId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [description, analysisVersionId], properties: { description: { type: string, minLength: 1, maxLength: 2000 }, analysisVersionId: { type: string } } } } } }
+      responses: { '201': { description: New immutable analysis version, content: { application/json: { schema: { $ref: '#/components/schemas/AnalysisResponse' } } } }, '429': { $ref: '#/components/responses/RateLimited' }, '503': { $ref: '#/components/responses/AnalysisUnavailable' } }
+  /meals/{mealId}/confirm:
+    post:
+      tags: [Meals]
+      operationId: confirmMeal
+      parameters: [{ $ref: '#/components/parameters/MealId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [analysisVersionId], properties: { analysisVersionId: { type: string } } } } } }
+      responses: { '200': { description: Confirmed meal, content: { application/json: { schema: { $ref: '#/components/schemas/Meal' } } } }, '409': { $ref: '#/components/responses/Conflict' } }
+  /meals/{mealId}/product-matches:
+    get:
+      tags: [Meals]
+      operationId: listProductMatches
+      parameters: [{ $ref: '#/components/parameters/MealId' }]
+      responses: { '200': { description: Product candidates, content: { application/json: { schema: { type: array, items: { type: object } } } } }, '404': { $ref: '#/components/responses/NotFound' } }
+  /meals/{mealId}/product-match:
+    post:
+      tags: [Meals]
+      operationId: confirmProductMatch
+      parameters: [{ $ref: '#/components/parameters/MealId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [productMatchId], properties: { productMatchId: { type: string } } } } } }
+      responses: { '200': { description: Product candidate confirmed }, '404': { $ref: '#/components/responses/NotFound' } }
+  /days/{date}:
+    get:
+      tags: [Days]
+      operationId: getDailySummary
+      parameters: [{ name: date, in: path, required: true, schema: { type: string, format: date } }]
+      responses: { '200': { description: Authoritative daily accounting, content: { application/json: { schema: { $ref: '#/components/schemas/DailySummary' } } } } }
+  /activities:
+    post:
+      tags: [Activities]
+      operationId: createActivity
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ActivityInput' } } } }
+      responses: { '201': { description: Activity created, content: { application/json: { schema: { $ref: '#/components/schemas/Activity' } } } }, '422': { $ref: '#/components/responses/ValidationError' } }
+  /activities/{activityId}:
+    parameters: [{ name: activityId, in: path, required: true, schema: { type: string } }]
+    patch:
+      tags: [Activities]
+      operationId: updateActivity
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ActivityInput' } } } }
+      responses: { '200': { description: Activity updated }, '404': { $ref: '#/components/responses/NotFound' } }
+    delete:
+      tags: [Activities]
+      operationId: deleteActivity
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      responses: { '204': { description: Activity removed from daily accounting }, '404': { $ref: '#/components/responses/NotFound' } }
+  /account/export:
+    post:
+      tags: [Privacy]
+      operationId: exportAccount
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      responses: { '202': { description: Export request accepted } }
+  /account:
+    delete:
+      tags: [Privacy]
+      operationId: deleteAccount
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [password], properties: { password: { type: string } } } } } }
+      responses: { '202': { description: Account deletion workflow started }, '422': { $ref: '#/components/responses/ValidationError' } }
+  /health:
+    get:
+      operationId: health
+      security: []
+      responses: { '200': { description: Minimal liveness response, content: { application/json: { schema: { type: object, required: [status], properties: { status: { const: ok } } } } } } }
+components:
+  securitySchemes:
+    sessionCookie: { type: apiKey, in: cookie, name: marlova_session }
+  parameters:
+    IdempotencyKey: { name: Idempotency-Key, in: header, required: true, schema: { type: string, format: uuid } }
+    MealId: { name: mealId, in: path, required: true, schema: { type: string } }
+  responses:
+    Unauthenticated: { description: Session missing or expired, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } } }
+    NotFound: { description: Resource not found without ownership disclosure, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } } }
+    Conflict: { description: Invalid resource state transition, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } } }
+    ValidationError: { description: Request validation failed, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } } }
+    InvalidImage: { description: Image signature or decoding failed, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } } }
+    RateLimited: { description: Rate limit reached, headers: { Retry-After: { schema: { type: integer } } }, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } } }
+    AnalysisUnavailable: { description: Retryable analysis provider failure, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorEnvelope' } } } }
+  schemas:
+    MealCategory: { type: string, enum: [breakfast, lunch, dinner, snack] }
+    SourceType: { type: string, enum: [prepared, commercial] }
+    Nutrition: { type: object, required: [calories, proteinG, carbohydratesG, fatG], properties: { calories: { type: number, minimum: 0 }, proteinG: { type: number, minimum: 0 }, carbohydratesG: { type: number, minimum: 0 }, fatG: { type: number, minimum: 0 } } }
+    RegisterRequest: { type: object, required: [email, password, passwordConfirmation, acceptedTerms, confirmedAdult], properties: { email: { type: string, format: email }, password: { type: string, minLength: 10 }, passwordConfirmation: { type: string }, acceptedTerms: { type: boolean, const: true }, confirmedAdult: { type: boolean, const: true } } }
+    LoginRequest: { type: object, required: [email, password], properties: { email: { type: string, format: email }, password: { type: string } } }
+    CurrentUser: { type: object, required: [id, email, emailVerified, onboardingStep], properties: { id: { type: string }, email: { type: string, format: email }, emailVerified: { type: boolean }, onboardingStep: { type: string, enum: [profile, goals, hand, tutorial, completed] } } }
+    ProfileInput: { type: object, required: [dateOfBirth, sexForEnergyCalculation, heightCm, weightKg, activityLevel, preferredUnits, timezone], properties: { dateOfBirth: { type: string, format: date }, sexForEnergyCalculation: { type: string, enum: [female, male] }, heightCm: { type: number, minimum: 100, maximum: 250 }, weightKg: { type: number, minimum: 30, maximum: 350 }, activityLevel: { type: string, enum: [low, moderate, high] }, preferredUnits: { type: string, enum: [metric, imperial] }, handLengthMm: { type: [number, 'null'] }, palmWidthMm: { type: [number, 'null'] }, handSetupSkipped: { type: boolean }, timezone: { type: string } } }
+    Profile: { allOf: [{ $ref: '#/components/schemas/ProfileInput' }, { type: object, required: [userId], properties: { userId: { type: string } } }] }
+    GoalInput: { type: object, required: [baseCalories, proteinG, carbohydratesG, fatG], properties: { baseCalories: { type: integer, minimum: 1 }, proteinG: { type: [number, 'null'], minimum: 0 }, carbohydratesG: { type: [number, 'null'], minimum: 0 }, fatG: { type: [number, 'null'], minimum: 0 } } }
+    Goal: { allOf: [{ $ref: '#/components/schemas/GoalInput' }, { type: object, required: [id, source, formulaVersion, effectiveFrom], properties: { id: { type: string }, source: { type: string, enum: [recommended, manual] }, formulaVersion: { type: string }, effectiveFrom: { type: string, format: date } } }] }
+    CreateMealRequest: { type: object, required: [category, sourceType, loggedAt, timezone], properties: { category: { $ref: '#/components/schemas/MealCategory' }, sourceType: { $ref: '#/components/schemas/SourceType' }, loggedAt: { type: string, format: date-time }, timezone: { type: string }, userDescription: { type: [string, 'null'], maxLength: 2000 }, product: { type: [object, 'null'] } } }
+    AnalyzeRequest: { type: object, required: [imageVersion, clientContext], properties: { imageVersion: { type: integer, minimum: 1 }, clientContext: { type: object, required: [locale, preferredUnits], properties: { locale: { type: string }, preferredUnits: { type: string, enum: [metric, imperial] } } } } }
+    Analysis: { type: object, required: [id, version, type, description, totals, range, confidence, confidenceReasons, components, assumptions, productMatches], properties: { id: { type: string }, version: { type: integer }, type: { type: string, enum: [initial, refinement, manual] }, description: { type: string }, totals: { $ref: '#/components/schemas/Nutrition' }, range: { type: object, required: [caloriesMin, caloriesMax], properties: { caloriesMin: { type: number }, caloriesMax: { type: number } } }, confidence: { type: string, enum: [high, moderate, low] }, confidenceReasons: { type: array, items: { type: string } }, components: { type: array, items: { type: object } }, assumptions: { type: array, items: { type: string } }, productMatches: { type: array, items: { type: object } } } }
+    Meal: { type: object, required: [id, category, sourceType, status, loggedAt, localDate, timezone, analyses], properties: { id: { type: string }, category: { $ref: '#/components/schemas/MealCategory' }, sourceType: { $ref: '#/components/schemas/SourceType' }, status: { type: string, enum: [draft, uploaded, analyzing, needs_review, confirmed, failed, deleted] }, loggedAt: { type: string, format: date-time }, localDate: { type: string, format: date }, timezone: { type: string }, currentDescription: { type: [string, 'null'] }, imageUrl: { type: [string, 'null'], format: uri }, analyses: { type: array, items: { $ref: '#/components/schemas/Analysis' } } } }
+    AnalysisResponse: { type: object, required: [mealId, analysis], properties: { mealId: { type: string }, analysis: { $ref: '#/components/schemas/Analysis' } } }
+    ActivityInput: { type: object, required: [name, caloriesBurned, occurredAt, affectsDailyTarget], properties: { name: { type: string, minLength: 1, maxLength: 200 }, caloriesBurned: { type: number, exclusiveMinimum: 0 }, durationMinutes: { type: [integer, 'null'], minimum: 1 }, notes: { type: [string, 'null'], maxLength: 2000 }, occurredAt: { type: string, format: date-time }, affectsDailyTarget: { type: boolean } } }
+    Activity: { allOf: [{ $ref: '#/components/schemas/ActivityInput' }, { type: object, required: [id, localDate], properties: { id: { type: string }, localDate: { type: string, format: date } } }] }
+    DailySummary: { type: object, required: [date, timezone, baseTarget, activityCalories, adjustedTarget, consumed, remaining, overTarget, macros, mealSuggestions, meals, activities], properties: { date: { type: string, format: date }, timezone: { type: string }, baseTarget: { type: number }, activityCalories: { type: number }, adjustedTarget: { type: number }, consumed: { type: number }, remaining: { type: number }, overTarget: { type: number }, macros: { type: object }, mealSuggestions: { type: object }, meals: { type: array, items: { $ref: '#/components/schemas/Meal' } }, activities: { type: array, items: { $ref: '#/components/schemas/Activity' } } } }
+    ErrorEnvelope: { type: object, required: [error], properties: { error: { type: object, required: [code, message, retryable, requestId, fieldErrors], properties: { code: { type: string }, message: { type: string }, retryable: { type: boolean }, retryAfterSeconds: { type: [integer, 'null'] }, requestId: { type: string }, fieldErrors: { type: object, additionalProperties: { type: array, items: { type: string } } } } } } }

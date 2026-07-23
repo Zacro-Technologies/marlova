@@ -1,0 +1,35 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">Marlova app icon with background</title>
+  <desc id="desc">Marlova icon centered on a pale purple rounded square.</desc>
+
+  <defs>
+    <linearGradient id="purpleGradient" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#A78BFA"/>
+      <stop offset="1" stop-color="#3B168F"/>
+    </linearGradient>
+    <linearGradient id="leafGradient" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#A78BFA"/>
+      <stop offset="1" stop-color="#6D28D9"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="#F5F0FF"/>
+
+  <g transform="translate(72 56) scale(1.0)">
+    <path d="M55 210C65 278 117 318 185 318C253 318 305 278 315 210H55Z" fill="url(#purpleGradient)"/>
+    <path d="M80 224C100 261 137 282 185 282C233 282 270 261 290 224"
+          stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="8" stroke-linecap="round"/>
+    <path d="M188 215C187 146 218 91 286 65C291 135 264 188 188 215Z" fill="url(#leafGradient)"/>
+    <path d="M199 201C220 165 242 132 270 95"
+          stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+    <path d="M173 206C131 190 108 157 107 116C150 122 177 150 173 206Z" fill="#84CC16"/>
+    <path d="M160 190C145 169 131 151 117 137"
+          stroke="#FFFFFF" stroke-opacity="0.72" stroke-width="5" stroke-linecap="round"/>
+    <path d="M136 55L144 76L165 84L144 92L136 113L128 92L107 84L128 76L136 55Z" fill="#7C3AED"/>
+    <circle cx="95" cy="111" r="7" fill="#C4B5FD"/>
+    <circle cx="181" cy="74" r="9" fill="#7C3AED"/>
+    <path d="M176 111L181 124L194 129L181 134L176 147L171 134L158 129L171 124L176 111Z"
+          fill="#C4B5FD"/>
+  </g>
+
+</svg>

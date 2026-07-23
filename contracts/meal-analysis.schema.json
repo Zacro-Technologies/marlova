@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://marlova.app/contracts/meal-analysis.schema.json",
+  "title": "Marlova meal analysis v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["description", "observations", "components", "totals", "range", "confidence", "confidenceReasons", "assumptions", "clarificationQuestion", "productMatches", "sources"],
+  "properties": {
+    "description": { "type": "string", "minLength": 1, "maxLength": 2000 },
+    "observations": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["statement", "confidence"],
+        "properties": {
+          "statement": { "type": "string", "minLength": 1, "maxLength": 500 },
+          "confidence": { "$ref": "#/$defs/confidence" }
+        }
+      }
+    },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 40,
+      "items": { "$ref": "#/$defs/component" }
+    },
+    "totals": { "$ref": "#/$defs/totals" },
+    "range": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["caloriesMin", "caloriesMax"],
+      "properties": {
+        "caloriesMin": { "type": "number", "minimum": 0, "maximum": 10000 },
+        "caloriesMax": { "type": "number", "minimum": 0, "maximum": 10000 }
+      }
+    },
+    "confidence": { "$ref": "#/$defs/confidence" },
+    "confidenceReasons": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 500 } },
+    "assumptions": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 500 } },
+    "clarificationQuestion": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["question", "materialImpact"],
+          "properties": {
+            "question": { "type": "string", "minLength": 1, "maxLength": 500 },
+            "materialImpact": { "$ref": "#/$defs/confidence" }
+          }
+        }
+      ]
+    },
+    "productMatches": { "type": "array", "maxItems": 5, "items": { "type": "object" } },
+    "sources": { "type": "array", "maxItems": 10, "items": { "type": "object" } }
+  },
+  "$defs": {
+    "confidence": { "type": "string", "enum": ["high", "moderate", "low"] },
+    "nutrition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["calories", "proteinG", "carbohydratesG", "fatG"],
+      "properties": {
+        "calories": { "type": "number", "minimum": 0, "maximum": 10000 },
+        "proteinG": { "type": "number", "minimum": 0, "maximum": 2000 },
+        "carbohydratesG": { "type": "number", "minimum": 0, "maximum": 3000 },
+        "fatG": { "type": "number", "minimum": 0, "maximum": 2000 }
+      }
+    },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["calories", "proteinG", "carbohydratesG", "fatG", "fiberG", "sugarG", "sodiumMg"],
+      "properties": {
+        "calories": { "type": "number", "minimum": 0, "maximum": 10000 },
+        "proteinG": { "type": "number", "minimum": 0, "maximum": 2000 },
+        "carbohydratesG": { "type": "number", "minimum": 0, "maximum": 3000 },
+        "fatG": { "type": "number", "minimum": 0, "maximum": 2000 },
+        "fiberG": { "type": ["number", "null"], "minimum": 0 },
+        "sugarG": { "type": ["number", "null"], "minimum": 0 },
+        "sodiumMg": { "type": ["number", "null"], "minimum": 0 }
+      }
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "quantity", "preparation", "sourceType", "nutrition", "confidence"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 250 },
+        "quantity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value", "unit", "estimatedGrams"],
+          "properties": {
+            "value": { "type": "number", "minimum": 0, "maximum": 10000 },
+            "unit": { "type": "string", "enum": ["cup", "g", "ml", "item", "serving", "unknown"] },
+            "estimatedGrams": { "type": ["number", "null"], "minimum": 0, "maximum": 100000 }
+          }
+        },
+        "preparation": { "type": ["string", "null"], "maxLength": 250 },
+        "sourceType": { "type": "string", "enum": ["observed", "user_provided", "manufacturer", "database", "estimated"] },
+        "nutrition": { "$ref": "#/$defs/nutrition" },
+        "confidence": { "$ref": "#/$defs/confidence" }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">Marlova favicon</title>
+  <desc id="desc">Simplified Marlova bowl and leaf mark.</desc>
+  <defs>
+    <linearGradient id="g" x1="10" y1="8" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A78BFA"/>
+      <stop offset="1" stop-color="#3B168F"/>
+    </linearGradient>
+  </defs>
+  <path d="M9 39C11 52 21 59 32 59C43 59 53 52 55 39H9Z" fill="url(#g)"/>
+  <path d="M33 39C33 25 39 14 52 8C53 22 47 34 33 39Z" fill="url(#g)"/>
+  <path d="M31 38C23 35 18 29 18 21C26 22 31 28 31 38Z" fill="#84CC16"/>
+  <path d="M21 7L23 13L29 15L23 17L21 23L19 17L13 15L19 13L21 7Z" fill="#7C3AED"/>
+</svg>

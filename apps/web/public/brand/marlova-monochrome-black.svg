@@ -1,0 +1,23 @@
+<svg width="1000" height="280" viewBox="0 0 1000 280" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">Marlova monochrome black logo</title>
+  <desc id="desc">Black Marlova icon and wordmark.</desc>
+
+  <g transform="translate(10 0) scale(0.78)">
+    <path d="M55 210C65 278 117 318 185 318C253 318 305 278 315 210H55Z" fill="#111111"/>
+    <path d="M80 224C100 261 137 282 185 282C233 282 270 261 290 224"
+          stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="8" stroke-linecap="round"/>
+    <path d="M188 215C187 146 218 91 286 65C291 135 264 188 188 215Z" fill="#111111"/>
+    <path d="M199 201C220 165 242 132 270 95"
+          stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+    <path d="M173 206C131 190 108 157 107 116C150 122 177 150 173 206Z" fill="#111111"/>
+    <path d="M160 190C145 169 131 151 117 137"
+          stroke="#FFFFFF" stroke-opacity="0.72" stroke-width="5" stroke-linecap="round"/>
+    <path d="M136 55L144 76L165 84L144 92L136 113L128 92L107 84L128 76L136 55Z" fill="#111111"/>
+    <circle cx="95" cy="111" r="7" fill="#111111"/>
+    <circle cx="181" cy="74" r="9" fill="#111111"/>
+    <path d="M176 111L181 124L194 129L181 134L176 147L171 134L158 129L171 124L176 111Z"
+          fill="#111111"/>
+  </g>
+
+  <text x="320" y="182" fill="#111111" font-family="Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="132" font-weight="700" letter-spacing="-5">Marlova</text>
+</svg>

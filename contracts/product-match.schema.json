@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://marlova.app/contracts/product-match.schema.json",
+  "title": "Marlova commercial product matches v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["candidates", "fallbackEstimateAllowed"],
+  "properties": {
+    "candidates": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "brand", "variant", "packageSize", "servingSize", "matchConfidence", "nutrition", "source"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "brand": { "type": ["string", "null"] },
+          "variant": { "type": ["string", "null"] },
+          "packageSize": { "type": ["string", "null"] },
+          "servingSize": { "type": ["string", "null"] },
+          "matchConfidence": { "type": "string", "enum": ["likely_match", "possible_match", "not_confirmed"] },
+          "nutrition": { "type": ["object", "null"] },
+          "source": {
+            "type": ["object", "null"],
+            "properties": {
+              "type": { "type": "string", "enum": ["manufacturer", "official_retailer", "restaurant", "government_database", "third_party", "estimated"] },
+              "publisher": { "type": "string" },
+              "url": { "type": ["string", "null"], "format": "uri" },
+              "retrievedAt": { "type": "string", "format": "date-time" }
+            }
+          }
+        }
+      }
+    },
+    "fallbackEstimateAllowed": { "type": "boolean" }
+  }
+}
