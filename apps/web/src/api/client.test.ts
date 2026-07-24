@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { normalizeAnalysis } from './client'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { api, normalizeAnalysis } from './client'
 
 function analysisWith(clarificationQuestion: unknown) {
   return {
@@ -35,5 +35,40 @@ describe('normalizeAnalysis', () => {
   it('keeps legacy question strings and ignores malformed values', () => {
     expect(normalizeAnalysis(analysisWith('  How much did you eat?  ')).clarificationQuestion).toBe('How much did you eat?')
     expect(normalizeAnalysis(analysisWith({ materialImpact: 'low' })).clarificationQuestion).toBeNull()
+  })
+})
+
+describe('activity API', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('persists edited activity fields with a patch request', async () => {
+    const activity = {
+      name: 'Evening walk',
+      caloriesBurned: 225,
+      durationMinutes: 42,
+      notes: 'Longer route',
+      occurredAt: '2026-07-23T10:00:00.000Z',
+      localDate: '2026-07-23',
+      affectsDailyTarget: false,
+    }
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ data: { id: 'activity-1', ...activity } }),
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    await api.updateActivity('activity-1', activity, 'Asia/Tokyo')
+
+    expect(fetchMock).toHaveBeenCalledOnce()
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(url).toBe('/api/v1/activities/activity-1')
+    expect(init.method).toBe('PATCH')
+    expect(JSON.parse(String(init.body))).toMatchObject({
+      name: 'Evening walk',
+      caloriesBurned: 225,
+      timezone: 'Asia/Tokyo',
+      affectsDailyTarget: false,
+    })
   })
 })

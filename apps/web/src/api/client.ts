@@ -257,6 +257,7 @@ export const api = {
   deleteMealImage: (id: string) => request<void>(`/api/v1/meals/${id}/image`, { method: 'DELETE' }, true),
   confirmProductMatch: (id: string, productMatchId: string) => request<object>(`/api/v1/meals/${id}/product-match`, { method: 'POST', body: JSON.stringify({ productMatchId }) }, true),
   addActivity: async (activity: Omit<ActivityEntry, 'id'>, timezone: string) => (await request<Resource<ActivityEntry>>('/api/v1/activities', { method: 'POST', body: JSON.stringify({ ...activity, timezone }) }, true)).data,
+  updateActivity: async (id: string, activity: Omit<ActivityEntry, 'id'>, timezone: string) => (await request<Resource<ActivityEntry>>(`/api/v1/activities/${id}`, { method: 'PATCH', body: JSON.stringify({ ...activity, timezone }) })).data,
   deleteActivity: (id: string) => request<void>(`/api/v1/activities/${id}`, { method: 'DELETE' }, true),
   exportAccount: () => request<object>('/api/v1/account/export', { method: 'POST' }, true),
   deleteAccount: (password: string) => request<void>('/api/v1/account', { method: 'DELETE', body: JSON.stringify({ password }) }, true),

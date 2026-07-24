@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\ActivityEntry;
 use App\Models\Meal;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -122,6 +123,48 @@ class ApiFoundationTest extends TestCase
         Sanctum::actingAs($other);
 
         $this->getJson("/api/v1/meals/{$meal->id}")->assertNotFound()->assertJsonPath('error.code', 'NOT_FOUND');
+    }
+
+    public function test_activity_can_be_updated_and_deleted(): void
+    {
+        $user = User::factory()->create();
+        $activity = $user->activities()->create([
+            'occurred_at_utc' => '2026-07-23T09:00:00Z',
+            'local_date' => '2026-07-23',
+            'name' => 'Morning walk',
+            'calories_burned' => 180,
+            'duration_minutes' => 35,
+            'notes' => null,
+            'affects_daily_target' => true,
+        ]);
+        Sanctum::actingAs($user);
+
+        $this->patchJson("/api/v1/activities/{$activity->id}", [
+            'name' => 'Evening walk',
+            'caloriesBurned' => 225,
+            'durationMinutes' => 42,
+            'notes' => 'Longer route',
+            'occurredAt' => '2026-07-23T10:00:00Z',
+            'timezone' => 'Asia/Tokyo',
+            'affectsDailyTarget' => false,
+        ])->assertOk()
+            ->assertJsonPath('data.name', 'Evening walk')
+            ->assertJsonPath('data.caloriesBurned', 225)
+            ->assertJsonPath('data.affectsDailyTarget', false);
+
+        $this->assertDatabaseHas('activity_entries', [
+            'id' => $activity->id,
+            'name' => 'Evening walk',
+            'calories_burned' => 225,
+            'duration_minutes' => 42,
+            'affects_daily_target' => false,
+        ]);
+
+        $this->withHeader('Idempotency-Key', (string) Str::uuid())
+            ->deleteJson("/api/v1/activities/{$activity->id}")
+            ->assertNoContent();
+
+        $this->assertSoftDeleted(ActivityEntry::class, ['id' => $activity->id]);
     }
 
     public function test_owned_private_meal_image_can_be_streamed_but_not_cross_user(): void

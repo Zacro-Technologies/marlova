@@ -1,7 +1,7 @@
-import { Activity, Apple, ArrowRight, Calendar, ChevronLeft, ChevronRight, Coffee, Cookie, Flame, Moon, Plus, Salad, Sparkles, SunMedium, Utensils } from 'lucide-react'
+import { Activity, Apple, ArrowRight, Calendar, ChevronLeft, ChevronRight, Coffee, Cookie, Flame, Moon, Pencil, Plus, Salad, Sparkles, SunMedium, Trash2, Utensils } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Button, Card, EmptyState, formatKcal } from '../components/UI'
+import { Button, Card, EmptyState, formatKcal, Notice } from '../components/UI'
 import { buildDailySummary, categoryLabels, getLocalDate } from '../lib/nutrition'
 import { useMarlovaStore } from '../store'
 import type { MealCategory } from '../types'
@@ -28,7 +28,11 @@ export function TodayPage() {
   const goals = useMarlovaStore((state) => state.goals)
   const meals = useMarlovaStore((state) => state.meals)
   const activities = useMarlovaStore((state) => state.activities)
+  const deleteActivity = useMarlovaStore((state) => state.deleteActivity)
   const [selectedDate, setSelectedDate] = useState(getLocalDate())
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
+  const [removingId, setRemovingId] = useState<string | null>(null)
+  const [activityError, setActivityError] = useState('')
   const summary = useMemo(() => buildDailySummary(selectedDate, profile?.timezone ?? 'UTC', goals, meals, activities), [selectedDate, profile?.timezone, goals, meals, activities])
   const percent = summary.adjustedTarget ? Math.min(100, Math.round((summary.consumed / summary.adjustedTarget) * 100)) : 0
   const shiftDate = (days: number) => {
@@ -36,6 +40,17 @@ export function TodayPage() {
     date.setDate(date.getDate() + days)
     const result = getLocalDate(date)
     if (result <= getLocalDate()) setSelectedDate(result)
+  }
+  const removeActivity = async (activityId: string) => {
+    setRemovingId(activityId); setActivityError('')
+    try {
+      await deleteActivity(activityId)
+      setConfirmDeleteId(null)
+    } catch (reason) {
+      setActivityError(reason instanceof Error ? reason.message : 'The activity could not be deleted.')
+    } finally {
+      setRemovingId(null)
+    }
   }
 
   return (
@@ -84,7 +99,8 @@ export function TodayPage() {
 
       <Card className="activity-card">
         <div className="card-heading"><div className="activity-card__title"><span><Activity /></span><div><p className="eyebrow">Movement</p><h2>Activity</h2></div></div><Button variant="secondary" onClick={() => navigate('/activity/new')}><Plus /> Add activity</Button></div>
-        {summary.activities.length ? <div className="activity-list">{summary.activities.map((entry) => <div key={entry.id}><span><Activity /></span><div><strong>{entry.name}</strong><small>{entry.durationMinutes ? `${entry.durationMinutes} min · ` : ''}{entry.affectsDailyTarget ? 'Added to target' : 'Not added to target'}</small></div><b>+{entry.caloriesBurned} kcal</b></div>)}</div> : <div className="activity-empty"><span><Activity /></span><div><strong>No activity added</strong><p>Add only what you want reflected in today’s target.</p></div></div>}
+        {activityError ? <Notice tone="danger">{activityError}</Notice> : null}
+        {summary.activities.length ? <div className="activity-list">{summary.activities.map((entry) => <div className="activity-list__entry" key={entry.id}><span className="activity-list__icon"><Activity /></span><div className="activity-list__details"><strong>{entry.name}</strong><small>{entry.durationMinutes ? `${entry.durationMinutes} min · ` : ''}{entry.affectsDailyTarget ? 'Added to target' : 'Not added to target'}</small></div><b className="activity-list__calories">+{entry.caloriesBurned} kcal</b><div className="activity-list__actions"><button type="button" aria-label={`Edit ${entry.name}`} onClick={() => navigate(`/activity/${entry.id}/edit`)}><Pencil /></button><button type="button" aria-label={`Delete ${entry.name}`} onClick={() => { setActivityError(''); setConfirmDeleteId(entry.id) }}><Trash2 /></button></div>{confirmDeleteId === entry.id ? <div className="activity-delete-confirm" role="alert"><span>Delete <strong>{entry.name}</strong>? It will be removed from your daily target.</span><div><Button size="sm" variant="ghost" disabled={removingId === entry.id} onClick={() => setConfirmDeleteId(null)}>Cancel</Button><Button size="sm" variant="danger" loading={removingId === entry.id} disabled={removingId === entry.id} onClick={() => void removeActivity(entry.id)}>Delete</Button></div></div> : null}</div>)}</div> : <div className="activity-empty"><span><Activity /></span><div><strong>No activity added</strong><p>Add only what you want reflected in today’s target.</p></div></div>}
       </Card>
       <footer className="today-footer"><span>Timezone: {summary.timezone}</span><span>Nutrition values are estimates, not medical advice.</span></footer>
     </div>

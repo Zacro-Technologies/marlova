@@ -47,6 +47,7 @@ export function App() {
           <Route path="/meals/:mealId" element={<MealDetailsPage />} />
           <Route path="/history" element={<HistoryPage />} />
           <Route path="/activity/new" element={<ActivityPage />} />
+          <Route path="/activity/:activityId/edit" element={<ActivityPage />} />
           <Route path="/settings/:section" element={<SettingsPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/welcome" replace />} />

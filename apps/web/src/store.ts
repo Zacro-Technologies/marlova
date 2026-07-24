@@ -60,7 +60,7 @@ interface MarlovaState {
   deleteMeal: (mealId: string) => Promise<void>
   deleteMealImage: (mealId: string) => Promise<void>
   addActivity: (activity: Omit<ActivityEntry, 'id'>) => Promise<void>
-  updateActivity: (activityId: string, values: Partial<ActivityEntry>) => void
+  updateActivity: (activityId: string, values: Omit<ActivityEntry, 'id'>) => Promise<void>
   deleteActivity: (activityId: string) => Promise<void>
   exportAccount: () => Promise<object>
   deleteAccount: (password?: string) => Promise<void>
@@ -304,9 +304,14 @@ export const useMarlovaStore = create<MarlovaState>()(persist((set, get) => ({
     const saved = get().runtimeMode === 'api' ? await api.addActivity(activity, get().profile?.timezone ?? timezone) : { ...activity, id: crypto.randomUUID() }
     set((state) => ({ activities: [saved, ...state.activities] }))
   },
-  updateActivity: (activityId, values) => set((state) => ({
-    activities: state.activities.map((activity) => activity.id === activityId ? { ...activity, ...values } : activity),
-  })),
+  updateActivity: async (activityId, values) => {
+    const saved = get().runtimeMode === 'api'
+      ? await api.updateActivity(activityId, values, get().profile?.timezone ?? timezone)
+      : { ...values, id: activityId }
+    set((state) => ({
+      activities: state.activities.map((activity) => activity.id === activityId ? saved : activity),
+    }))
+  },
   deleteActivity: async (activityId) => {
     if (get().runtimeMode === 'api') await api.deleteActivity(activityId)
     set((state) => ({ activities: state.activities.filter((activity) => activity.id !== activityId) }))
